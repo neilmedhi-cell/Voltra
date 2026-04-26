@@ -1,6 +1,7 @@
 import os
 import joblib
 import logging
+import numpy as np
 from typing import Dict, Any
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -51,11 +52,24 @@ app = FastAPI(title="Voltra API", lifespan=lifespan)
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+def sanitize(obj):
+    if isinstance(obj, dict):
+        return {k: sanitize(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [sanitize(v) for v in obj]
+    elif isinstance(obj, np.bool_):
+        return bool(obj)
+    elif isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    return obj
 
 def process_request(scenario: str, params: Dict[str, Any]):
     """Helper to combine physics evaluation and ML prediction"""
@@ -99,21 +113,21 @@ async def size_fuse(params: Dict[str, Any]):
     """
     Input params: load_watts, voltage, power_factor, safety_factor, n_circuits
     """
-    return process_request("fuse", params)
+    return sanitize(process_request("fuse", params))
 
 @app.post("/size/wire")
 async def size_wire(params: Dict[str, Any]):
     """
     Input params: load_watts, voltage, power_factor, cable_length_m, installation, ambient_temp_c, circuit_type
     """
-    return process_request("wire", params)
+    return sanitize(process_request("wire", params))
 
 @app.post("/diagnose/fault")
 async def diagnose_fault(params: Dict[str, Any]):
     """
     Input params: supply_ok, load_voltage_v, continuity, resistance_ohms, breaker_tripped, visible_damage
     """
-    return process_request("fault", params)
+    return sanitize(process_request("fault", params))
 
 if __name__ == "__main__":
     import uvicorn

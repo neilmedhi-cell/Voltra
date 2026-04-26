@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voltra | Intelligent Electrical Engineering</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <header class="glass">
+        <div class="logo">VOLTRA</div>
+        <div id="connection-status" class="status-safe">
+            <span style="font-size: 0.8rem; font-weight: 600;">BACKEND ONLINE</span>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-visual">
+                <img src="hero.png" alt="Voltra Interface Visual">
+            </div>
+            <h1>High-Voltage <br><span style="color: var(--accent-blue);">Precision.</span></h1>
+            <p>Physics-driven sizing and fault diagnostics enhanced by Voltra ML Surrogate intelligence.</p>
+        </section>
+
+        <nav class="tabs glass">
+            <button class="tab-btn active" onclick="switchTab('fuse')">FUSE SIZING</button>
+            <button class="tab-btn" onclick="switchTab('wire')">WIRE SIZING</button>
+            <button class="tab-btn" onclick="switchTab('fault')">DIAGNOSTICS</button>
+        </nav>
+
+        <!-- FUSE SECTION -->
+        <section id="fuse-section" class="tool-section active">
+            <div class="grid-layout">
+                <div class="input-card glass">
+                    <h2><i data-lucide="zap"></i> Circuit Load</h2>
+                    <form id="fuse-form">
+                        <div class="form-group">
+                            <label>Load Power (Watts)</label>
+                            <input type="number" name="load_watts" value="3000" min="100">
+                        </div>
+                        <div class="form-group">
+                            <label>Voltage (V)</label>
+                            <select name="voltage">
+                                <option value="230">230V (Standard)</option>
+                                <option value="110">110V</option>
+                                <option value="220">220V</option>
+                                <option value="240">240V</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Power Factor</label>
+                            <input type="number" name="power_factor" value="0.95" step="0.05" min="0.6" max="1.0">
+                        </div>
+                        <div class="form-group">
+                            <label>Safety Factor</label>
+                            <input type="number" name="safety_factor" value="1.25" step="0.05" min="1.0">
+                        </div>
+                        <button type="submit" class="btn-primary">ANALYZE CIRCUIT</button>
+                    </form>
+                </div>
+                <div id="fuse-result" class="result-card glass">
+                    <div class="result-placeholder">Enter data to run physics analysis</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WIRE SECTION -->
+        <section id="wire-section" class="tool-section">
+            <div class="grid-layout">
+                <div class="input-card glass">
+                    <h2><i data-lucide="cable"></i> Cable Run</h2>
+                    <form id="wire-form">
+                        <div class="form-group">
+                            <label>Load Power (W)</label>
+                            <input type="number" name="load_watts" value="2000">
+                        </div>
+                        <div class="form-group">
+                            <label>Cable Length (Meters)</label>
+                            <input type="number" name="cable_length_m" value="40">
+                        </div>
+                        <div class="form-group">
+                            <label>Installation Type</label>
+                            <select name="installation">
+                                <option value="conduit">In Conduit</option>
+                                <option value="open_air">Open Air</option>
+                                <option value="enclosed">Enclosed</option>
+                                <option value="underground">Underground</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ambient Temp (°C)</label>
+                            <input type="number" name="ambient_temp_c" value="30">
+                        </div>
+                        <button type="submit" class="btn-primary">CALCULATE GAUGE</button>
+                    </form>
+                </div>
+                <div id="wire-result" class="result-card glass">
+                    <div class="result-placeholder">Calculate wire cross-section and drop</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAULT SECTION -->
+        <section id="fault-section" class="tool-section">
+            <div class="grid-layout">
+                <div class="input-card glass">
+                    <h2><i data-lucide="search"></i> Diagnostics</h2>
+                    <form id="fault-form">
+                        <div class="form-group">
+                            <label>Load Voltage (V)</label>
+                            <input type="number" name="load_voltage_v" value="0.5" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Resistance (Ω)</label>
+                            <input type="number" name="resistance_ohms" value="1000000">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem;">
+                            <label class="glass" style="padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" name="supply_ok" checked style="width: auto;"> Supply OK
+                            </label>
+                            <label class="glass" style="padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" name="breaker_tripped" style="width: auto;"> Breaker Tripped
+                            </label>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem;">
+                            <label class="glass" style="padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" name="continuity" style="width: auto;"> Continuity
+                            </label>
+                            <label class="glass" style="padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" name="visible_damage" style="width: auto;"> Damage
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">RUN FAULT ENGINE</button>
+                    </form>
+                </div>
+                <div id="fault-result" class="result-card glass">
+                    <div class="result-placeholder">Analyze multimeter readings for failure modes</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="text-align: center; padding: 4rem 2rem; color: var(--text-secondary); font-size: 0.8rem;">
+        &copy; 2026 VOLTRA SYSTEMS PVT LTD | ADVANCED PHYSICS BACKEND
+    </footer>
+
+    <script src="scripts.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
